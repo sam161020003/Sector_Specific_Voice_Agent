@@ -1,0 +1,438 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniServices | Premier Dark Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-card: #0f172a;
+            --accent: #d97706;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            background-image: radial-gradient(circle at 15% 50%, rgba(217, 119, 6, 0.08), transparent 25%), radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.08), transparent 25%);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* PREVIOUS LIST STYLES */
+        .list-item-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .list-item-link:hover {
+            background: rgba(217, 119, 6, 0.1);
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .list-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: var(--accent);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        /* PREVIOUS CARD STYLES */
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+            border-color: rgba(217, 119, 6, 0.3);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-trusted {
+            background: rgba(217, 119, 6, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+
+        .badge-generic {
+            background: rgba(148, 163, 184, 0.1);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .voice-orb {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            box-shadow: 0 0 30px rgba(217, 119, 6, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .voice-orb.active {
+            background: #ef4444;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            100% {
+                box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+            }
+        }
+
+        .status-dot {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #020617;
+            z-index: 10;
+        }
+
+        .status-loading {
+            background: #eab308;
+        }
+
+        .status-ready {
+            background: #22c55e;
+        }
+
+        .status-error {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-amber-900 selection:text-white">
+
+    <nav class="sticky top-0 z-50 glass-panel border-b-0">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-9 h-9 bg-gradient-to-br from-amber-500 to-orange-700 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                    O</div>
+                <div>
+                    <h1 class="font-bold text-lg text-white">OmniServices</h1>
+                    <p class="text-[10px] text-amber-500 font-bold tracking-widest uppercase">Private Console</p>
+                </div>
+            </div>
+            <button onclick="toggleSettings()" class="text-slate-400 hover:text-white transition"><i
+                    data-lucide="settings" class="w-5 h-5"></i></button>
+        </div>
+    </nav>
+
+    <div id="settingsPanel"
+        class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-sm space-y-4">
+            <h2 class="text-white font-bold">Configuration</h2>
+            <input type="text" id="ngrokUrl" placeholder="Ngrok URL"
+                class="w-full bg-slate-800 border-slate-600 rounded p-3 text-white text-sm">
+            <input type="text" id="vapiKey" placeholder="Vapi Public Key"
+                class="w-full bg-slate-800 border-slate-600 rounded p-3 text-white text-sm">
+            <input type="text" id="assistantId" placeholder="Assistant ID"
+                class="w-full bg-slate-800 border-slate-600 rounded p-3 text-white text-sm">
+            <button onclick="saveSettings()"
+                class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded">Save & Connect</button>
+        </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-6 py-10 flex flex-col items-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-8 text-center">Global Intelligence</h1>
+
+        <div class="w-full max-w-3xl relative mb-12 z-10">
+            <div class="relative glass-panel rounded-xl p-2 flex items-center gap-2 shadow-2xl">
+                <input type="text" id="searchInput" onkeydown="if(event.key === 'Enter') performSearch()"
+                    placeholder="e.g. 'Best Orthopedic in Delhi'..."
+                    class="flex-1 bg-transparent border-none text-white px-4 text-lg h-12 outline-none">
+                <button onclick="performSearch()"
+                    class="h-12 w-12 bg-amber-600 hover:bg-amber-500 text-white rounded-lg flex items-center justify-center shadow-lg"><i
+                        data-lucide="search" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+
+        <div id="conversationPanel"
+            class="w-full max-w-3xl glass-panel rounded-xl p-4 mb-10 space-y-3 text-sm overflow-y-auto max-h-[300px]">
+        </div>
+
+
+        <div id="topListArea" class="w-full max-w-3xl mb-12 hidden">
+            <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4">
+                <i data-lucide="list" class="w-4 h-4 text-amber-500"></i> Top Entities Found
+            </h3>
+            <div id="topListContainer" class="flex flex-col gap-2"></div>
+        </div>
+
+        <div id="resultsArea" class="w-full grid grid-cols-1 md:grid-cols-2 gap-6 pb-24">
+            <div class="col-span-full flex flex-col items-center justify-center py-16 opacity-30">
+                <i data-lucide="activity" class="w-12 h-12 text-slate-500 mb-4"></i>
+                <p class="text-slate-500 font-light tracking-wide">SYSTEM READY</p>
+            </div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-10 right-10 z-50">
+        <button id="vapiButton" onclick="toggleVapi()"
+            class="voice-orb w-16 h-16 rounded-full flex items-center justify-center text-white cursor-pointer group">
+            <i id="orbIcon" data-lucide="mic" class="w-6 h-6"></i>
+            <div id="vapiStatus" class="status-dot status-loading"></div>
+        </button>
+    </div>
+
+    <script type="module">
+        import Vapi from 'https://esm.sh/@vapi-ai/web';
+        window.Vapi = Vapi.default || Vapi;
+        console.log("✅ Vapi Class Loaded");
+        if (window.initVapi) window.initVapi();
+    </script>
+
+    <script>
+        lucide.createIcons();
+        var vapiInstance = null;
+        var isCallActive = false;
+
+        // --- PREVIOUS TEXT PARSING LOGIC ---
+        function renderResults(text) {
+            const area = document.getElementById('resultsArea');
+            const listArea = document.getElementById('topListArea');
+            const listContainer = document.getElementById('topListContainer');
+
+            area.innerHTML = "";
+            listContainer.innerHTML = "";
+
+            const lines = text.split('\n');
+            let listCount = 0;
+            let hasCards = false;
+
+            lines.forEach(line => {
+                // Parse Numbered List Items
+                if (line.trim().startsWith('LIST_ITEM:')) {
+                    listCount++;
+                    const parts = line.replace('LIST_ITEM:', '').split('||');
+                    const name = parts[0].trim();
+                    const url = parts[1] ? parts[1].trim() : '#';
+
+                    listContainer.innerHTML += `
+                        <a href="${url}" target="_blank" class="list-item-link">
+                            <span class="list-number">${listCount}</span>
+                            <span class="font-medium text-white flex-1">${name}</span>
+                            <i data-lucide="external-link" class="w-4 h-4 text-slate-500"></i>
+                        </a>`;
+                }
+                // Parse Search Cards
+                else if (line.includes('SOURCE:') && line.includes('TITLE:')) {
+                    hasCards = true;
+                    const parts = line.split('||');
+                    let src = "", tit = "", det = "", link = "#";
+                    parts.forEach(p => {
+                        if (p.includes('SOURCE:')) src = p.replace('SOURCE:', '').trim();
+                        if (p.includes('TITLE:')) tit = p.replace('TITLE:', '').trim();
+                        if (p.includes('DETAILS:')) det = p.replace('DETAILS:', '').trim();
+                        if (p.includes('URL:')) link = p.replace('URL:', '').trim();
+                    });
+
+                    if (src && tit) {
+                        const isTrusted = ['99ACRES', 'MAGICBRICKS', 'PRACTO', 'TRIPADVISOR'].some(t => src.includes(t));
+                        const badgeClass = isTrusted ? 'badge-trusted' : 'badge-generic';
+
+                        area.innerHTML += `
+                            <div class="result-card animate-in fade-in slide-in-from-bottom-5">
+                                <div class="flex justify-between items-start mb-4">
+                                    <span class="badge ${badgeClass}">${src}</span>
+                                    ${isTrusted ? '<i data-lucide="shield-check" class="w-4 h-4 text-amber-500"></i>' : ''}
+                                </div>
+                                <h3 class="font-bold text-lg text-white mb-3 leading-tight font-playfair tracking-wide">${tit}</h3>
+                                <p class="text-sm text-slate-400 mb-6 flex-1 line-clamp-3 leading-relaxed">${det}</p>
+                                <a href="${link}" target="_blank" class="mt-auto w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-3 rounded-lg flex items-center justify-center gap-2 transition border border-white/5">
+                                    View Intelligence <i data-lucide="external-link" class="w-3 h-3 text-amber-500"></i>
+                                </a>
+                            </div>`;
+                    }
+                }
+            });
+
+            if (listCount > 0) listArea.classList.remove('hidden');
+            if (!hasCards && listCount === 0) area.innerHTML = `<div class="col-span-full text-center text-slate-500">No structured data found.</div>`;
+            lucide.createIcons();
+        }
+
+        // --- BACKEND FETCH ---
+        async function performSearch() {
+            const url = localStorage.getItem('ngrok');
+            const q = document.getElementById('searchInput').value;
+            const area = document.getElementById('resultsArea');
+            if (!url) return;
+
+            area.innerHTML = `<div class="col-span-full flex justify-center py-20"><div class="animate-spin rounded-full h-10 w-10 border-t-2 border-amber-500"></div></div>`;
+
+            try {
+                const res = await fetch(`${url}/get_live_info`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: q, sector: 'healthcare' })
+                });
+                const data = await res.json();
+                renderResults(data.result);
+            } catch (e) {
+                area.innerHTML = `<div class="text-red-500">Error: ${e.message}</div>`;
+            }
+        }
+
+        let assistantSpeaking = false;
+
+        // --- VAPI LOGIC (KEPT EXACTLY THE SAME) ---
+        window.initVapi = function () {
+            const key = document.getElementById('vapiKey').value;
+            const statusDot = document.getElementById('vapiStatus');
+            if (!key || typeof window.Vapi !== 'function') return;
+
+            try {
+                vapiInstance = new window.Vapi(key);
+
+                statusDot.classList.remove('status-loading', 'status-error');
+                statusDot.classList.add('status-ready');
+
+                vapiInstance.on('call-start', () => {
+                    isCallActive = true;
+                    document.getElementById('vapiButton').classList.add('active');
+                });
+
+                vapiInstance.on('call-end', () => {
+                    isCallActive = false;
+                    document.getElementById('vapiButton').classList.remove('active');
+                });
+
+                vapiInstance.on("message", (msg) => {
+                    console.log("VAPI EVENT:", msg);
+
+                    // Only care about final transcripts
+                    if (msg.type !== "transcript" || msg.transcriptType !== "final") return;
+
+                    // ASSISTANT spoke
+                    if (msg.role === "assistant" && msg.transcript) {
+                        appendMessage("assistant", msg.transcript);
+                        return;
+                    }
+
+                    // USER spoke
+                    if (msg.role === "user" && msg.transcript) {
+                        appendMessage("user", msg.transcript);
+                        return;
+                    }
+                });
+
+
+                vapiInstance.on('error', (e) => {
+                    console.error("Vapi Error:", e);
+                    statusDot.classList.add('status-error');
+                });
+
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+
+        window.toggleVapi = function () {
+            const id = localStorage.getItem('asst');
+            if (!id) { toggleSettings(); return; }
+            if (!vapiInstance) window.initVapi();
+            if (isCallActive) vapiInstance.stop();
+            else vapiInstance.start(id);
+        };
+
+        function toggleSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
+        function saveSettings() {
+            localStorage.setItem('ngrok', document.getElementById('ngrokUrl').value);
+            localStorage.setItem('vapi_key', document.getElementById('vapiKey').value);
+            localStorage.setItem('asst', document.getElementById('assistantId').value);
+            window.location.reload();
+        }
+
+        window.onload = () => {
+            const n = localStorage.getItem('ngrok');
+            const k = localStorage.getItem('vapi_key');
+            const a = localStorage.getItem('asst');
+            if (n) document.getElementById('ngrokUrl').value = n;
+            if (k) document.getElementById('vapiKey').value = k;
+            if (a) document.getElementById('assistantId').value = a;
+            if (n && k && a) setTimeout(window.initVapi, 1000);
+            else toggleSettings();
+        };
+
+        function appendMessage(role, text) {
+            const panel = document.getElementById("conversationPanel");
+            if (!panel || !text) return;
+
+            const bubble = document.createElement("div");
+            bubble.className =
+                role === "assistant"
+                    ? "bg-amber-600/20 border border-amber-500/30 p-3 rounded-lg text-white"
+                    : "bg-slate-700/40 border border-slate-600 p-3 rounded-lg text-slate-200";
+
+            bubble.innerHTML = `<strong>${role === "assistant" ? "Atlas" : "You"}:</strong> ${text}`;
+            panel.appendChild(bubble);
+
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+    </script>
+</body>
+
+</html>

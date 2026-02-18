@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniServices | Enterprise Neural Intelligence</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-warm: #FFF9F5;
+            --text-main: #1E293B;
+            --accent: #F97316;
+            /* Orange 500 */
+            --accent-soft: #FFF7ED;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-warm);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* HERO CONSOLE STYLES */
+        .console-wrapper {
+            background: white;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            height: 80vh;
+            /* Fixed height for the app feel */
+            display: flex;
+        }
+
+        /* GLASS PANELS */
+        .sidebar-panel {
+            background: #FAFAFA;
+            border-right: 1px solid #E5E7EB;
+        }
+
+        .voice-panel {
+            background: #FFFFFF;
+            border-left: 1px solid #E5E7EB;
+        }
+
+        /* CARDS (Features & Use Cases) */
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+        }
+
+        .bg-pastel-rose {
+            background: #FFF1F2;
+        }
+
+        .bg-pastel-blue {
+            background: #EFF6FF;
+        }
+
+        .bg-pastel-green {
+            background: #F0FDF4;
+        }
+
+        .bg-pastel-amber {
+            background: #FFFBEB;
+        }
+
+        /* SEARCH & RESULTS */
+        .search-container {
+            background: white;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+            transition: all 0.3s;
+        }
+
+        .search-container:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #F1F5F9;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* VOICE ORB */
+        .voice-orb {
+            width: 72px;
+            height: 72px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 10px 25px rgba(249, 115, 22, 0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .voice-orb:hover {
+            transform: scale(1.05);
+        }
+
+        .voice-orb.active {
+            background: #EF4444;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .status-ready {
+            background: #22c55e;
+        }
+
+        .status-loading {
+            background: #eab308;
+        }
+
+        .status-error {
+            background: #ef4444;
+        }
+
+        /* SCROLLBAR */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col">
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center text-white font-serif font-bold text-xl">
+                    O</div>
+                <span class="font-bold text-slate-800 text-lg tracking-tight">OmniServices</span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-slate-500">
+                <a href="#console" class="hover:text-orange-600 transition">Console</a>
+                <a href="#features" class="hover:text-orange-600 transition">Capabilities</a>
+                <a href="#sectors" class="hover:text-orange-600 transition">Industries</a>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="toggleSettings()" class="p-2 text-slate-400 hover:text-slate-900"><i
+                        data-lucide="settings" class="w-5 h-5"></i></button>
+                <button onclick="document.getElementById('emailModal').classList.remove('hidden')"
+                    class="bg-slate-900 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-orange-600 transition">Get
+                    Report</button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="console" class="py-10 px-6 max-w-[1600px] mx-auto w-full">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">The Neural Voice Grid</h1>
+            <p class="text-slate-500 max-w-2xl mx-auto text-lg">Experience the next generation of enterprise
+                intelligence. Real-time search, context-aware voice agents, and instant data synthesis.</p>
+        </div>
+
+        <div class="console-wrapper">
+
+            <aside class="w-20 sidebar-panel flex flex-col items-center py-8 shrink-0 hidden md:flex">
+                <div class="flex flex-col gap-6 w-full items-center mt-4">
+                    <button class="p-3 rounded-xl bg-orange-50 text-orange-600"><i data-lucide="layout-grid"
+                            class="w-5 h-5"></i></button>
+                    <button class="p-3 rounded-xl text-slate-400 hover:bg-slate-100"><i data-lucide="bar-chart-2"
+                            class="w-5 h-5"></i></button>
+                    <button class="p-3 rounded-xl text-slate-400 hover:bg-slate-100"><i data-lucide="users"
+                            class="w-5 h-5"></i></button>
+                </div>
+            </aside>
+
+            <main class="flex-1 flex flex-col relative overflow-hidden bg-slate-50/30">
+                <div class="flex-1 overflow-y-auto px-8 pb-20 pt-8 no-scrollbar">
+
+                    <div class="w-full max-w-3xl mx-auto mb-12">
+                        <div class="search-container rounded-2xl p-2 flex items-center gap-2">
+                            <div class="relative h-12 border-r border-slate-100 pr-2">
+                                <select id="sectorSelect"
+                                    class="appearance-none h-full bg-transparent text-slate-700 font-bold text-xs uppercase tracking-wider rounded-lg pl-4 pr-10 cursor-pointer outline-none">
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="tourism">Tourism</option>
+                                    <option value="real_estate">Real Estate</option>
+                                </select>
+                                <div
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                    <i data-lucide="chevron-down" class="w-3 h-3"></i></div>
+                            </div>
+                            <input type="text" id="searchInput" onkeydown="if(event.key === 'Enter') performSearch()"
+                                placeholder="Ask Atlas (e.g. 'Best oncologists in Delhi')..."
+                                class="flex-1 bg-transparent border-none text-slate-800 px-4 text-lg h-12 outline-none placeholder-slate-400">
+                            <button onclick="performSearch()"
+                                class="h-12 w-12 bg-slate-900 hover:bg-orange-600 text-white rounded-xl flex items-center justify-center transition"><i
+                                    data-lucide="search" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="resultsContainer"
+                        class="hidden w-full max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-5">
+                        <div id="topListArea" class="mb-8 hidden">
+                            <h3
+                                class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                <i data-lucide="list" class="w-4 h-4"></i> High-Priority Entities</h3>
+                            <div id="topListContainer" class="flex flex-col gap-2"></div>
+                        </div>
+                        <div id="resultsArea" class="grid grid-cols-1 gap-6"></div>
+                    </div>
+
+                    <div id="emptyStateUI" class="text-center mt-20 opacity-40">
+                        <i data-lucide="command" class="w-16 h-16 mx-auto text-slate-300 mb-4"></i>
+                        <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">System Ready. Awaiting
+                            Command.</p>
+                    </div>
+                </div>
+            </main>
+
+            <aside class="w-80 md:w-96 voice-panel flex flex-col relative z-20">
+                <div class="p-6 border-b border-slate-100">
+                    <h2 class="text-lg font-serif font-bold text-slate-900">Live Transcript</h2>
+                    <div class="flex items-center gap-2 mt-1"><span
+                            class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span><span
+                            class="text-xs text-slate-500 font-medium">Atlas Neural Link Active</span></div>
+                </div>
+
+                <div id="conversationPanel" class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50">
+                    <div class="text-center mt-20 opacity-50">
+                        <p class="text-xs text-slate-400">No active conversation.</p>
+                    </div>
+                </div>
+
+                <div class="p-8 bg-white border-t border-slate-100 flex flex-col items-center">
+                    <button id="vapiButton" onclick="toggleVapi()" class="voice-orb mb-4 group">
+                        <i id="orbIcon" data-lucide="mic" class="w-8 h-8"></i>
+                        <div id="vapiStatus" class="status-dot status-loading"></div>
+                    </button>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Tap to Activate Voice</p>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <section id="features" class="py-20 px-6 bg-white border-t border-slate-100">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <span
+                    class="bg-orange-50 text-orange-600 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide border border-orange-100">OmniServices
+                    3.0</span>
+                <h2 class="text-4xl font-bold text-slate-900 mt-6 mb-4">Intelligent Automation for Every Sector</h2>
+                <p class="text-slate-500 max-w-2xl mx-auto text-lg">Transform customer interactions with AI that
+                    understands context, intent, and nuance across 50+ languages.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="feature-card bg-pastel-rose">
+                    <div
+                        class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-rose-500 mb-6 shadow-sm">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Natural Conversations</h3>
+                    <p class="text-slate-600 leading-relaxed">Advanced NLP that moves beyond keywords to understand true
+                        human intent and emotion in real-time.</p>
+                </div>
+                <div class="feature-card bg-pastel-blue">
+                    <div
+                        class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-blue-500 mb-6 shadow-sm">
+                        <i data-lucide="layers" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Polymorphic Engine</h3>
+                    <p class="text-slate-600 leading-relaxed">Seamlessly adapts its knowledge base from healthcare
+                        protocols to complex financial regulations instantly.</p>
+                </div>
+                <div class="feature-card bg-pastel-amber">
+                    <div
+                        class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-amber-500 mb-6 shadow-sm">
+                        <i data-lucide="clock" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-3">Zero-Latency Uptime</h3>
+                    <p class="text-slate-600 leading-relaxed">Never miss a critical lead. Our voicebots work around the
+                        clock with enterprise-grade reliability.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sectors" class="py-20 px-6 bg-slate-50">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl font-bold text-slate-900 mb-12 text-center">Trusted Across Industries</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-8 rounded-2xl border border-slate-200">
+                    <div class="text-xs font-bold text-blue-500 uppercase mb-2">Healthcare</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Patient Triage & Scheduling</h3>
+                    <p class="text-slate-500 mb-4 text-sm">Automate appointments, medication reminders, and follow-ups
+                        with full HIPAA compliance.</p>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            Drastic reduction in no-shows</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            Instant Provider Matching</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl border border-slate-200">
+                    <div class="text-xs font-bold text-orange-500 uppercase mb-2">Retail</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Support & Concierge Sales</h3>
+                    <p class="text-slate-500 mb-4 text-sm">Handle product inquiries, order tracking, and personalized
+                        recommendations at scale.</p>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            Automated Upsell Flows</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            24/7 Order Resolution</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl border border-slate-200">
+                    <div class="text-xs font-bold text-emerald-500 uppercase mb-2">Tourism & Hospitality</div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Travel Curation Engine</h3>
+                    <p class="text-slate-500 mb-4 text-sm">Curate bespoke itineraries, handle bookings, and provide
+                        local insights instantly.</p>
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            Seamless Itinerary Planning</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-green-500"></i>
+                            Real-time Local Discovery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-white py-20 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-serif font-bold mb-6">Ready to Transform Your Experience?</h2>
+            <p class="text-slate-400 mb-8 max-w-xl mx-auto">Join leading enterprises using OmniServices AI to automate
+                interactions and drive growth.</p>
+            <div class="flex justify-center gap-4">
+                <a href="#console"
+                    class="bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-full font-bold transition">Launch
+                    Console</a>
+                <button
+                    class="border border-slate-700 hover:bg-slate-800 text-white px-8 py-4 rounded-full font-bold transition">View
+                    Documentation</button>
+            </div>
+            <p class="text-slate-600 text-sm mt-12">&copy; 2024 OmniServices Intelligence. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="settingsPanel"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl">
+            <h2 class="text-xl font-bold text-slate-900 mb-6">System Configuration</h2>
+            <div class="space-y-4">
+                <input type="text" id="ngrokUrl" placeholder="Ngrok URL"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-orange-500">
+                <input type="text" id="vapiKey" placeholder="Vapi Public Key"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-orange-500">
+                <input type="text" id="assistantId" placeholder="Assistant ID"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-orange-500">
+                <div class="flex gap-3 pt-2">
+                    <button onclick="saveSettings()"
+                        class="flex-1 bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 transition">Save</button>
+                    <button onclick="toggleSettings()"
+                        class="px-6 text-slate-500 hover:text-slate-900 font-medium">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="emailModal"
+        class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-md shadow-2xl text-center">
+            <div
+                class="w-16 h-16 bg-orange-50 rounded-full flex items-center justify-center mx-auto mb-4 text-orange-500">
+                <i data-lucide="send" class="w-8 h-8"></i></div>
+            <h2 class="text-xl font-bold text-slate-900 mb-2">Dispatch Report</h2>
+            <div class="space-y-3 mt-4">
+                <input type="text" id="emailName" placeholder="Recipient Name"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-orange-500">
+                <input type="email" id="emailAddr" placeholder="Email Address"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-orange-500">
+                <button onclick="sendEmailReport()"
+                    class="w-full bg-orange-600 text-white font-bold py-3 rounded-lg hover:bg-orange-700 transition shadow-lg">Send
+                    Now</button>
+                <button onclick="document.getElementById('emailModal').classList.add('hidden')"
+                    class="text-xs text-slate-400 font-bold mt-2">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import Vapi from 'https://esm.sh/@vapi-ai/web';
+        window.Vapi = Vapi.default || Vapi;
+        if (window.initVapi) window.initVapi();
+    </script>
+
+    <script>
+        lucide.createIcons();
+        var vapiInstance = null;
+        var isCallActive = false;
+        var currentResultsText = "";
+
+        // UI HELPERS
+        function showResultsUI() {
+            document.getElementById('emptyStateUI').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+        }
+
+        function renderResults(text) {
+            showResultsUI();
+            const area = document.getElementById('resultsArea');
+            const listArea = document.getElementById('topListArea');
+            const listContainer = document.getElementById('topListContainer');
+            area.innerHTML = ""; listContainer.innerHTML = "";
+
+            const lines = text.split('\n');
+            let listCount = 0; let hasCards = false;
+
+            lines.forEach(line => {
+                if (line.trim().startsWith('LIST_ITEM:')) {
+                    listCount++;
+                    const parts = line.replace('LIST_ITEM:', '').split('||');
+                    listContainer.innerHTML += `<a href="${parts[1]?.trim() || '#'}" target="_blank" class="flex items-center p-3 bg-white border border-slate-200 rounded-lg hover:border-orange-500 transition group"><span class="w-6 h-6 bg-slate-100 text-slate-600 rounded flex items-center justify-center text-xs font-bold mr-3 group-hover:bg-orange-50 group-hover:text-orange-600">${listCount}</span><span class="font-medium text-slate-700 flex-1">${parts[0].trim()}</span><i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i></a>`;
+                }
+                else if (line.includes('SOURCE:') && line.includes('TITLE:')) {
+                    hasCards = true;
+                    const parts = line.split('||');
+                    let src = "", tit = "", det = "", link = "#";
+                    parts.forEach(p => { if (p.includes('SOURCE:')) src = p.replace('SOURCE:', '').trim(); if (p.includes('TITLE:')) tit = p.replace('TITLE:', '').trim(); if (p.includes('DETAILS:')) det = p.replace('DETAILS:', '').trim(); if (p.includes('URL:')) link = p.replace('URL:', '').trim(); });
+                    if (src && tit) area.innerHTML += `<div class="result-card group"><div class="flex justify-between mb-3"><span class="bg-blue-50 text-blue-600 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">${src}</span></div><h3 class="font-serif font-bold text-lg text-slate-900 mb-2 leading-tight">${tit}</h3><p class="text-sm text-slate-500 mb-4 line-clamp-3">${det}</p><a href="${link}" target="_blank" class="text-xs font-bold text-slate-600 hover:text-orange-600 flex items-center gap-1 uppercase">Read Analysis <i data-lucide="arrow-right" class="w-3 h-3"></i></a></div>`;
+                }
+            });
+            if (listCount > 0) listArea.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function performSearch() {
+            const url = localStorage.getItem('ngrok');
+            const q = document.getElementById('searchInput').value;
+            const sec = document.getElementById('sectorSelect').value;
+            if (!url) { toggleSettings(); return; }
+
+            showResultsUI();
+            document.getElementById('resultsArea').innerHTML = `<div class="text-center py-10"><div class="w-10 h-10 border-4 border-slate-200 border-t-orange-500 rounded-full animate-spin mx-auto mb-4"></div><p class="text-xs font-bold text-orange-500 animate-pulse">PROCESSING DATA...</p></div>`;
+            document.getElementById('topListArea').classList.add('hidden');
+
+            try {
+                const res = await fetch(`${url}/get_live_info`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q, sector: sec }) });
+                const data = await res.json();
+                currentResultsText = data.result;
+                renderResults(data.result);
+            } catch (e) { document.getElementById('resultsArea').innerHTML = `<div class="text-center text-red-500 py-10">Error: ${e.message}</div>`; }
+        }
+
+        // --- 🟢 RELIABLE VAPI LOGIC (FROM YOUR WORKING FILE) ---
+        function appendMessage(role, text) {
+            const panel = document.getElementById("conversationPanel");
+            if (panel.innerText.includes("No active conversation")) panel.innerHTML = "";
+
+            const bubble = document.createElement("div");
+            // Styled for Light Theme: White box for Assistant, Orange bubble for User
+            bubble.className = role === "assistant"
+                ? "bg-white border border-slate-100 p-4 rounded-xl text-sm text-slate-700 shadow-sm"
+                : "bg-orange-50 border border-orange-100 p-4 rounded-xl text-sm text-orange-900 ml-8 text-right";
+
+            bubble.innerHTML = `<div class="text-[10px] font-bold uppercase mb-1 opacity-50">${role === "assistant" ? "Atlas AI" : "User"}</div>${text}`;
+            panel.appendChild(bubble);
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        window.initVapi = function () {
+            const key = document.getElementById('vapiKey').value;
+            const statusDot = document.getElementById('vapiStatus');
+            if (!key || typeof window.Vapi !== 'function') return;
+            try {
+                vapiInstance = new window.Vapi(key);
+                statusDot.classList.remove('status-loading', 'status-error');
+                statusDot.classList.add('status-ready');
+
+                vapiInstance.on('call-start', () => { isCallActive = true; document.getElementById('vapiButton').classList.add('active'); });
+                vapiInstance.on('call-end', () => { isCallActive = false; document.getElementById('vapiButton').classList.remove('active'); });
+
+                // YOUR EXACT STABLE LOGIC
+                vapiInstance.on("message", (msg) => {
+                    console.log("VAPI EVENT:", msg);
+                    // Only care about final transcripts
+                    if (msg.type !== "transcript" || msg.transcriptType !== "final") return;
+
+                    if (msg.role === "assistant" && msg.transcript) {
+                        appendMessage("assistant", msg.transcript);
+                    }
+                    if (msg.role === "user" && msg.transcript) {
+                        appendMessage("user", msg.transcript);
+                    }
+                });
+
+                vapiInstance.on('error', (e) => { console.error("Vapi Error:", e); statusDot.classList.add('status-error'); });
+            } catch (e) { console.error(e); }
+        };
+
+        window.toggleVapi = function () {
+            const id = localStorage.getItem('asst');
+            if (!id) { toggleSettings(); return; }
+            if (!vapiInstance) window.initVapi();
+            if (isCallActive) vapiInstance.stop();
+            else vapiInstance.start(id);
+        };
+
+        // --- EMAIL LOGIC ---
+        async function sendEmailReport() {
+            const url = localStorage.getItem('ngrok');
+            const name = document.getElementById('emailName').value;
+            const email = document.getElementById('emailAddr').value;
+            if (!name || !email) return;
+            try {
+                await fetch(`${url}/send_email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, name, subject: "OmniServices Report", body: currentResultsText }) });
+                document.getElementById('emailModal').classList.add('hidden');
+                alert("Report Sent!");
+            } catch (e) { alert("Network Error"); }
+        }
+
+        function toggleSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
+        function saveSettings() {
+            localStorage.setItem('ngrok', document.getElementById('ngrokUrl').value);
+            localStorage.setItem('vapi_key', document.getElementById('vapiKey').value);
+            localStorage.setItem('asst', document.getElementById('assistantId').value);
+            window.location.reload();
+        }
+
+        window.onload = () => {
+            document.getElementById('ngrokUrl').value = localStorage.getItem('ngrok') || '';
+            document.getElementById('vapiKey').value = localStorage.getItem('vapi_key') || '';
+            document.getElementById('assistantId').value = localStorage.getItem('asst') || '';
+            if (localStorage.getItem('vapi_key')) setTimeout(window.initVapi, 1000);
+            else toggleSettings();
+        };
+    </script>
+</body>
+
+</html>
